@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Registro de Servicios</title>
+<style>
+:root{
+  --bg:#fbf6f7; --card:#ffffff; --ink:#2b2226; --muted:#8a7a80; --line:#eadde1;
+  --accent:#c2557a; --accent-ink:#ffffff; --accent-soft:#f7e3ea; --warn:#b5651d;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#1c1719; --card:#262023; --ink:#f3e9ec; --muted:#a8979d; --line:#3a3135;
+    --accent:#e07a9e; --accent-ink:#1c1719; --accent-soft:#3a2830; --warn:#e0a060;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:1.3rem;margin:4px 0 2px}
+.fecha{color:var(--muted);font-size:.95rem;margin-bottom:14px}
+.fecha::first-letter{text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+label.t{display:block;font-weight:600;font-size:.9rem;margin:16px 0 8px}
+label.t.first{margin-top:0}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:13px 6px;font:inherit;font-size:.92rem;cursor:pointer;text-align:center}
+.chip.full{grid-column:1 / -1}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+input.f{width:100%;border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;padding:13px;font:inherit;font-size:16px}
+input.f:focus{outline:none;border-color:var(--accent)}
+.money{position:relative}
+.money span{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1.1rem}
+.money input{padding-left:30px;font-size:1.3rem;font-weight:600}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;border:none;border-radius:14px;background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:700;font-size:1.1rem;padding:16px;margin-top:18px;cursor:pointer}
+.btn:disabled{opacity:.55}
+.hidden{display:none}
+.link{background:none;border:none;color:var(--accent);font:inherit;font-size:.92rem;padding:14px 0 0;cursor:pointer;text-decoration:underline}
+input[type=date].f{font-size:1.05rem}
+.err{color:var(--warn);font-size:.9rem;margin-top:10px;min-height:1em}
+.resumen{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.resumen b{display:block;font-size:1.15rem}
+.resumen small{color:var(--muted);font-size:.8rem}
+ul.lista{list-style:none;padding:0;margin:12px 0 0}
+ul.lista li{display:flex;gap:8px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:.93rem}
+ul.lista .q{flex:1;min-width:0}
+.sub{color:var(--muted);font-size:.8rem}
+ul.lista .m{text-align:right;white-space:nowrap}
+ul.lista button{background:none;border:none;color:var(--muted);font-size:1.1rem;padding:6px 8px;cursor:pointer}
+.vacio{color:var(--muted);font-size:.9rem;margin-top:10px}
+.btn.sec{background:var(--accent-soft);color:var(--ink);margin:0 0 14px;font-size:1rem;padding:14px}
+.mesnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.mesnav b{font-size:1.1rem}
+.mesnav b::first-letter{text-transform:uppercase}
+.mesnav button{background:var(--accent-soft);border:none;color:var(--ink);border-radius:10px;width:44px;height:40px;font-size:1rem;cursor:pointer}
+.mesnav button:disabled{opacity:.35}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stats div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.stats small{display:block;color:var(--muted);font-size:.78rem}
+.stats b{font-size:1.15rem}
+.stats .dest{background:var(--accent-soft)}
+.stats .full{grid-column:1 / -1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;font-size:.95rem;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<main>
+  <h1>💅 Registro de Servicios</h1>
+  <div class="fecha" id="reloj"></div>
+
+  <form class="card" id="form" autocomplete="off">
+    <label class="t first" for="cliente">Clienta</label>
+    <input class="f" id="cliente" placeholder="Nombre" maxlength="80" autocomplete="off">
+    <input class="f" id="telefono" type="tel" inputmode="tel" placeholder="Teléfono (opcional)" maxlength="20" style="margin-top:8px">
+
+    <label class="t">Servicios <span style="font-weight:400;color:var(--muted)">(puedes elegir varios)</span></label>
+    <div class="chips" id="servicios"></div>
+    <input class="f hidden" id="otro" placeholder="Escribe el servicio…" maxlength="100" style="margin-top:8px">
+
+    <div class="dos">
+      <div>
+        <label class="t" for="precio">Precio total</label>
+        <div class="money"><span>$</span><input class="f" id="precio" inputmode="numeric" placeholder="0"></div>
+      </div>
+      <div>
+        <label class="t" for="propina">Propina</label>
+        <div class="money"><span>$</span><input class="f" id="propina" inputmode="numeric" placeholder="0"></div>
+      </div>
+    </div>
+
+    <button type="button" class="link" id="btnFecha">📅 ¿Fue otro día? Cambiar la fecha</button>
+    <div class="hidden" id="cajaFecha">
+      <label class="t" for="fecha">Fecha del servicio</label>
+      <input class="f" type="date" id="fecha">
+    </div>
+
+    <div class="err" id="err"></div>
+    <button class="btn" id="guardar" type="submit">Guardar servicio</button>
+  </form>
+
+  <div class="card">
+    <label class="t first">Hoy</label>
+    <div class="resumen">
+      <div><b id="rCant">–</b><small>servicios</small></div>
+      <div><b id="rVentas">–</b><small>en servicios</small></div>
+      <div><b id="rProp">–</b><small>en propinas</small></div>
+    </div>
+    <ul class="lista" id="lista"></ul>
+    <div class="vacio hidden" id="vacio">Todavía no hay servicios hoy.</div>
+  </div>
+
+  <button type="button" class="btn sec" id="btnMes">📊 Ver mi mes</button>
+  <div class="card hidden" id="cardMes">
+    <div class="mesnav">
+      <button type="button" id="mesAnt" aria-label="Mes anterior">◀</button>
+      <b id="mesTitulo"></b>
+      <button type="button" id="mesSig" aria-label="Mes siguiente">▶</button>
+    </div>
+    <div class="stats">
+      <div><small>Servicios</small><b id="mCant">–</b></div>
+      <div><small>Total servicios</small><b id="mTotal">–</b></div>
+      <div class="dest"><small id="mGanLbl">Tu ganancia</small><b id="mGan">–</b></div>
+      <div><small>Propinas (100% tuyas)</small><b id="mProp">–</b></div>
+      <div class="dest full"><small>Total a recibir (ganancia + propinas)</small><b id="mRecibir">–</b></div>
+    </div>
+    <ul class="lista" id="mLista"></ul>
+    <div class="vacio hidden" id="mVacio">No hay servicios en este mes.</div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const SERVICIOS = ["Manicure tradicional","Manicure semipermanente","Manicure permanente",
+                   "Pedicure tradicional","Pedicure semipermanente","Pedicure permanente","Otro"];
+
+const $ = id => document.getElementById(id);
+const fmt = n => "$" + Math.round(n||0).toLocaleString("es-CL");
+const elegidos = new Set();
+
+/* Llamada al servidor.
+   - Dentro de Google Apps Script usa google.script.run.
+   - Fuera de Google (página aparte) llama a la API de Apps Script.
+   - Con ?demo en la dirección usa datos de prueba. */
+const API_URL = "https://script.google.com/macros/s/AKfycbyU7PVm4KnJw8278qmocZ98BkZbAn3aCIKUW-Qzd_UCqx2yzj0J3hAwHIXgl1Km-53n/exec";
+const API = {
+  serviciosDeHoy: a => ({accion:"hoy"}),
+  guardarServicio: a => ({accion:"guardar", servicio:a[0], precio:a[1], propina:a[2], fecha:a[3], cliente:a[4], telefono:a[5]}),
+  borrarServicio: a => ({accion:"borrar", fila:a[0], servicio:a[1], precio:a[2]}),
+  resumenMes: a => ({accion:"mes", anio:a[0], mes:a[1]})
+};
+function server(fn, ...args){
+  if (window.google && google.script && google.script.run){
+    return new Promise((ok, fail)=>google.script.run.withSuccessHandler(ok).withFailureHandler(fail)[fn](...args));
+  }
+  if (/[?&]demo/.test(location.search)){
+    return new Promise((ok, fail)=>setTimeout(()=>{ try{ ok(DEMO[fn](...args)); }catch(e){ fail(e); } }, 300));
+  }
+  return fetch(API_URL, {
+    method: "POST",
+    headers: {"Content-Type": "text/plain;charset=utf-8"},
+    body: JSON.stringify(API[fn](args))
+  }).then(r=>r.json()).then(j=>{ if (!j.ok) throw new Error(j.error); return j.datos; });
+}
+const DEMO = (()=>{ let items=[], f=100;
+  const hoy=()=>({fecha:"demo", items:items.slice()});
+  return {
+    serviciosDeHoy: hoy,
+    resumenMes:(a,m)=>({anio:a, mes:m, porcentaje:0.45, items: items.map(i=>({...i, fecha:a+"-"+String(m).padStart(2,"0")+"-"+String(new Date().getDate()).padStart(2,"0")}))}),
+    guardarServicio:(s,p,t,fe,c)=>{ const d=new Date(); if (!fe) items.push({fila:f++, cliente:c, hora:String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"), servicio:s, precio:p, propina:t}); return hoy(); },
+    borrarServicio:(fila)=>{ items=items.filter(i=>i.fila!==fila); return hoy(); }
+  };
+})();
+
+/* Fecha y hora automáticas */
+function tick(){
+  const d = new Date();
+  $("reloj").textContent = d.toLocaleDateString("es-CL",{weekday:"long",day:"numeric",month:"long"})
+    + " · " + d.toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"});
+}
+tick(); setInterval(tick, 15000);
+
+/* Botones de servicio */
+SERVICIOS.forEach(s=>{
+  const b = document.createElement("button");
+  b.type="button"; b.className="chip" + (s==="Otro" ? " full" : ""); b.textContent=s;
+  b.setAttribute("aria-pressed","false");
+  b.onclick=()=>{
+    if (elegidos.has(s)) elegidos.delete(s); else elegidos.add(s);
+    b.setAttribute("aria-pressed", elegidos.has(s));
+    $("otro").classList.toggle("hidden", !elegidos.has("Otro"));
+    if (s==="Otro" && elegidos.has("Otro")) $("otro").focus();
+  };
+  $("servicios").appendChild(b);
+});
+
+/* Precio y propina: solo números */
+["precio","propina"].forEach(id=>{
+  $(id).addEventListener("input", e=>{
+    const d = e.target.value.replace(/\D/g,"").slice(0,9);
+    e.target.value = d ? Number(d).toLocaleString("es-CL") : "";
+  });
+});
+const num = id => Number($(id).value.replace(/\D/g,"")) || 0;
+$("telefono").addEventListener("input", e=>{ e.target.value = e.target.value.replace(/[^\d+ ]/g,""); });
+
+/* Fecha opcional (por si se olvidó anotar un servicio) */
+const pad = n => String(n).padStart(2,"0");
+const hoyISO = () => { const d=new Date(); return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); };
+function cerrarFecha(){ $("cajaFecha").classList.add("hidden"); $("btnFecha").classList.remove("hidden"); $("fecha").value=""; }
+$("btnFecha").onclick = ()=>{
+  $("fecha").max = hoyISO(); $("fecha").value = hoyISO();
+  $("cajaFecha").classList.remove("hidden"); $("btnFecha").classList.add("hidden");
+};
+
+/* Guardar */
+$("form").onsubmit = async ev=>{
+  ev.preventDefault();
+  $("err").textContent = "";
+  const cliente = $("cliente").value.trim();
+  if (!cliente){ $("err").textContent = "Escribe el nombre de la clienta."; $("cliente").focus(); return; }
+  if (!elegidos.size){ $("err").textContent = "Elige al menos un servicio."; return; }
+  const lista = SERVICIOS.filter(s=>elegidos.has(s) && s!=="Otro");
+  if (elegidos.has("Otro")){
+    const otro = $("otro").value.trim();
+    if (!otro){ $("err").textContent = "Escribe qué servicio fue."; $("otro").focus(); return; }
+    lista.push(otro);
+  }
+  const servicio = lista.join(" + ");
+  const precio = num("precio");
+  if (!precio){ $("err").textContent = "Ingresa el precio."; $("precio").focus(); return; }
+
+  let fecha = "";
+  if (!$("cajaFecha").classList.contains("hidden")){
+    fecha = $("fecha").value;
+    if (!fecha){ $("err").textContent = "Elige la fecha del servicio."; return; }
+    if (fecha > hoyISO()){ $("err").textContent = "La fecha no puede ser futura."; return; }
+    if (fecha === hoyISO()) fecha = "";
+  }
+
+  const btn = $("guardar"); btn.disabled = true; btn.textContent = "Guardando…";
+  try{
+    const r = await server("guardarServicio", servicio, precio, num("propina"), fecha, cliente, $("telefono").value.trim());
+    render(r);
+    toast(fecha ? "Guardado para el " + fecha.split("-").reverse().join("-") + " ✔" : "Guardado ✔");
+    cerrarFecha(); refrescarMes();
+    $("cliente").value=""; $("telefono").value=""; $("precio").value=""; $("propina").value=""; $("otro").value=""; $("otro").classList.add("hidden");
+    elegidos.clear(); [...$("servicios").children].forEach(c=>c.setAttribute("aria-pressed","false"));
+    document.activeElement && document.activeElement.blur();
+  }catch(e){
+    $("err").textContent = "No se pudo guardar. Revisa la conexión a internet e intenta de nuevo.";
+  }finally{
+    btn.disabled = false; btn.textContent = "Guardar servicio";
+  }
+};
+
+/* Lista y totales de hoy */
+function render(r){
+  const items = (r && r.items) || [];
+  $("rCant").textContent = items.length;
+  $("rVentas").textContent = fmt(items.reduce((s,i)=>s+i.precio,0));
+  $("rProp").textContent = fmt(items.reduce((s,i)=>s+i.propina,0));
+  $("vacio").classList.toggle("hidden", items.length>0);
+  const ul = $("lista"); ul.innerHTML = "";
+  items.slice().reverse().forEach(i=>{
+    const li = document.createElement("li");
+    li.innerHTML = '<div class="q"><div></div><div class="sub"></div></div><div class="m"><div></div><div class="sub"></div></div><button aria-label="Borrar">✕</button>';
+    li.querySelector(".q div").textContent = i.cliente || i.servicio;
+    li.querySelector(".q .sub").textContent = [i.hora, i.cliente ? i.servicio : ""].filter(Boolean).join(" · ");
+    li.querySelector(".m div").textContent = fmt(i.precio);
+    li.querySelector(".m .sub").textContent = i.propina ? "+ " + fmt(i.propina) + " propina" : "";
+    li.querySelector("button").onclick = async ()=>{
+      if (!confirm('¿Borrar "' + i.servicio + '" de ' + fmt(i.precio) + '?')) return;
+      try{ render(await server("borrarServicio", i.fila, i.servicio, i.precio)); toast("Borrado"); refrescarMes(); }
+      catch(e){ toast("No se pudo borrar. Intenta de nuevo."); }
+    };
+    ul.appendChild(li);
+  });
+}
+
+/* Ver mi mes */
+let mesVista = null;
+function mesActual(){ const d=new Date(); return {anio:d.getFullYear(), mes:d.getMonth()+1}; }
+function moverMes(delta){
+  let anio = mesVista.anio, mes = mesVista.mes + delta;
+  if (mes < 1){ mes = 12; anio--; }
+  if (mes > 12){ mes = 1; anio++; }
+  mesVista = {anio, mes}; cargarMes();
+}
+function refrescarMes(){ if (!$("cardMes").classList.contains("hidden")) cargarMes(); }
+async function cargarMes(){
+  const {anio, mes} = mesVista;
+  $("mesTitulo").textContent = new Date(anio, mes-1, 1).toLocaleDateString("es-CL",{month:"long",year:"numeric"});
+  const act = mesActual(); $("mesSig").disabled = (anio===act.anio && mes===act.mes);
+  ["mCant","mTotal","mGan","mProp","mRecibir"].forEach(id=>$(id).textContent="…");
+  $("mLista").innerHTML = ""; $("mVacio").classList.add("hidden");
+  try{ renderMes(await server("resumenMes", anio, mes)); }
+  catch(e){ $("mVacio").textContent = "No se pudo cargar. Revisa la conexión."; $("mVacio").classList.remove("hidden"); }
+}
+function renderMes(r){
+  if (r.anio !== mesVista.anio || r.mes !== mesVista.mes) return; // respuesta de otro mes
+  const pct = r.porcentaje, items = r.items || [];
+  const gana = i => Math.round(i.precio * pct);
+  const total = items.reduce((s,i)=>s+i.precio,0);
+  const ganancia = items.reduce((s,i)=>s+gana(i),0);
+  const propinas = items.reduce((s,i)=>s+i.propina,0);
+  $("mCant").textContent = items.length;
+  $("mTotal").textContent = fmt(total);
+  $("mGanLbl").textContent = "Tu ganancia (" + Math.round(pct*100) + "%)";
+  $("mGan").textContent = fmt(ganancia);
+  $("mProp").textContent = fmt(propinas);
+  $("mRecibir").textContent = fmt(ganancia + propinas);
+  $("mVacio").textContent = "No hay servicios en este mes.";
+  $("mVacio").classList.toggle("hidden", items.length>0);
+  items.forEach(i=>{
+    const li = document.createElement("li");
+    li.innerHTML = '<div class="q"><div></div><div class="sub"></div></div><div class="m"><div></div><div class="sub"></div></div>';
+    li.querySelector(".q div").textContent = i.cliente || i.servicio;
+    li.querySelector(".q .sub").textContent = [i.fecha.slice(8,10) + "-" + i.fecha.slice(5,7), i.cliente ? i.servicio : ""].filter(Boolean).join(" · ");
+    li.querySelector(".m div").textContent = fmt(i.precio);
+    li.querySelector(".m .sub").textContent = "tú: " + fmt(gana(i)) + (i.propina ? " + " + fmt(i.propina) : "");
+    $("mLista").appendChild(li);
+  });
+}
+$("btnMes").onclick = ()=>{
+  const c = $("cardMes");
+  if (!c.classList.contains("hidden")){ c.classList.add("hidden"); $("btnMes").textContent = "📊 Ver mi mes"; return; }
+  mesVista = mesActual(); c.classList.remove("hidden"); $("btnMes").textContent = "Ocultar mi mes";
+  cargarMes(); c.scrollIntoView({behavior:"smooth", block:"start"});
+};
+$("mesAnt").onclick = ()=>moverMes(-1);
+$("mesSig").onclick = ()=>moverMes(1);
+
+let tt; function toast(m){ const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show"),2200); }
+
+function cargar(){ server("serviciosDeHoy").then(render).catch(()=>{ $("err").textContent="Sin conexión: no se pudieron cargar los servicios de hoy."; }); }
+cargar();
+document.addEventListener("visibilitychange", ()=>{ if (!document.hidden) cargar(); });
+</script>
+</body>
+</html>
